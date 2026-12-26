@@ -16,7 +16,9 @@ svg{display:block}
 .circ{width:56px;height:56px;border-radius:50%;background:#1c1c1e;border:1px solid #2c2c2e;display:flex;align-items:center;justify-content:center;color:var(--ac);cursor:pointer;flex:none}
 .circ:active,.pill:active{filter:brightness(1.4)}
 .pill{height:56px;border-radius:28px;background:#1c1c1e;border:1px solid #2c2c2e;display:flex;align-items:center;justify-content:center;color:var(--ac);padding:0 22px;font-size:20px;font-weight:500;cursor:pointer;flex:none}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.top .grp{margin-left:auto}
+.top.selbar{position:sticky;top:0;z-index:8;background:#000;padding:6px 0;box-shadow:0 -40px 0 #000}
 h1{font-size:44px;margin:8px 0 14px;font-weight:800;letter-spacing:-.5px}
 .search{display:flex;align-items:center;gap:10px;background:#1c1c1e;border-radius:16px;padding:0 16px;height:48px;color:var(--dim);margin-bottom:26px}
 .search input{flex:1;background:none;border:none;outline:none;color:#fff;font-size:18px;user-select:text}
@@ -171,7 +173,7 @@ input{font-size:18px}
 #mc{max-height:82vh!important;overflow-y:auto}
 </style>
 </head><body>
-<div id="ver">Web 1.4</div>
+<div id="ver">Web 1.5</div>
 <div id="nav"></div>
 <div id="mini"><div id="mprog"></div><div class="art" id="mart"></div><div class="tx"><div class="t" id="mt">Not playing</div><div class="a" id="ma"></div></div>
  <div class="mb" id="mpv"></div><div class="mb" id="mpp"></div><div class="mb" id="mnx"></div></div>
@@ -239,7 +241,7 @@ const I={
  bars:sv(34,34,'0 0 24 24','<rect x="3" y="12" width="3.5" height="9" rx="1.5"/><rect x="8.5" y="5" width="3.5" height="16" rx="1.5"/><rect x="14" y="9" width="3.5" height="12" rx="1.5"/><rect x="19" y="3" width="3" height="18" rx="1.5"/>'),
  spk:sv(38,38,'0 0 24 24','<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')
 };
-const VER='Web 1.4';
+const VER='Web 1.5';
 let S={folders:[],favorites:[],playlists:{},eq:[0,0,0,0,0,0,0,0,0,0],crossfeed:false,stage:{x:0,y:0},vol:80,scId:'',scSecret:'',backupDir:'',convert:false,sortBy:'title',folderLists:{}};
 let folderCache={};
 let lib=[],queue=[],qi=-1,stack=[{p:'home'}],shuffle=false,repeat=0,importList=[],sel=null,startT=0;
@@ -524,7 +526,7 @@ let listIO=null,metaWant=new Set(),metaTake=null,metaBusy=0;
 async function metaRun(){if(metaBusy>=2)return;metaBusy++;try{while(metaWant.size){const r=metaWant.values().next().value;metaWant.delete(r);const j=metaTake&&metaTake(r);if(j)try{await j()}catch(e){}}}finally{metaBusy--}}
 function songsPage(c,page){
   const l=listFor(page);const title={songs:'Songs',favorites:'Favorites',import:'Import',playlist:page.name}[page.p];
-  c.innerHTML=`<div class="top"><div class="circ" id="bk">${I.back}</div><div class="pill" id="sl">${sel?'Done':'Select'}</div>${sel?'<div class="pill" id="sa">'+(sel.size==l.length&&l.length?'Select none':'Select all')+'</div><div class="pill" id="sd2">Duplicates</div>':''}${(page.p=='playlist'||page.p=='import')?`<div class="circ" id="pst" title="Paste files (Ctrl+V)">${I.copy}</div>`:''}<div style="color:var(--ac);font-size:16px;flex:1;padding-left:6px;white-space:nowrap;overflow:hidden">${SORTS[S.sortBy||'title']} ${S.sortDesc?'↓':'↑'}</div>
+  c.innerHTML=`<div class="top${sel?' selbar':''}"><div class="circ" id="bk">${I.back}</div><div class="pill" id="sl">${sel?'Done':'Select'}</div>${sel?'<div class="pill" id="sa">'+(sel.size==l.length&&l.length?'Select none':'Select all')+'</div><div class="pill" id="sd2">Duplicates</div>':''}${(page.p=='playlist'||page.p=='import')?`<div class="circ" id="pst" title="Paste files (Ctrl+V)">${I.copy}</div>`:''}<div style="color:var(--ac);font-size:16px;flex:1;padding-left:6px;white-space:nowrap;overflow:hidden">${SORTS[S.sortBy||'title']} ${S.sortDesc?'↓':'↑'}</div>
    <div class="grp"><div id="so">${I.sort}</div><div id="cp" class="${sel&&sel.size?'on':''}" title="Copy to playlist">${I.copy}</div><div id="dl" class="${sel&&sel.size?'on':''}" title="Delete from this list">${I.trash}</div><div id="mv" class="${sel&&sel.size?'on':''}" title="Move to playlist">${I.move}</div><div id="pa">${I.play}</div></div></div>
    ${page.p=='import'?`<div class="hint">Songs are copied into the app on this iPhone and work offline. Only playlist names are saved to GitHub.</div><div><button class="btn" id="if">Import files…</button><button class="btn g" id="ipl">Import playlist file…</button></div><div class="hint" id="ghs" style="margin-top:14px">GitHub backup</div><div><button class="btn g" id="ghc">GitHub setup…</button><button class="btn g" id="ghb">Back up now</button><button class="btn g" id="ghr">Restore</button></div>`:''}
    ${page.q?`<div class="hint">${l.length} found for “${esc(page.q)}”. Saves the selected songs (or all results if none selected).</div><div><button class="btn" id="sq">Save as playlist</button><button class="btn g" id="pq">Play results</button></div>`:''}
