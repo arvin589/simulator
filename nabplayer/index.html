@@ -153,9 +153,13 @@ h3{font-size:36px;margin:34px 0 14px;font-weight:700}
 #modal{padding-bottom:env(safe-area-inset-bottom)}
 html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
 input{font-size:18px}
+.mx{position:sticky;top:-1px;z-index:5;display:flex;justify-content:flex-end;background:#1c1c1e;padding:6px 0}
+.mx button{height:44px;border-radius:22px;border:1px solid #3a3a3c;background:#2c2c2e;color:var(--ac);font-size:17px;font-weight:600;padding:0 18px}
+#mc h2{margin-top:0}
+#mc{max-height:82vh!important;overflow-y:auto}
 </style>
 </head><body>
-<div id="ver">Web 1.0</div>
+<div id="ver">Web 1.1</div>
 <div id="nav"></div>
 <div id="mini"><div id="mprog"></div><div class="art" id="mart"></div><div class="tx"><div class="t" id="mt">Not playing</div><div class="a" id="ma"></div></div>
  <div class="mb" id="mpv"></div><div class="mb" id="mpp"></div><div class="mb" id="mnx"></div></div>
@@ -219,7 +223,7 @@ const I={
  bars:sv(34,34,'0 0 24 24','<rect x="3" y="12" width="3.5" height="9" rx="1.5"/><rect x="8.5" y="5" width="3.5" height="16" rx="1.5"/><rect x="14" y="9" width="3.5" height="12" rx="1.5"/><rect x="19" y="3" width="3" height="18" rx="1.5"/>'),
  spk:sv(38,38,'0 0 24 24','<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')
 };
-const VER='Web 1.0';
+const VER='Web 1.1';
 let S={folders:[],favorites:[],playlists:{},eq:[0,0,0,0,0,0,0,0,0,0],crossfeed:false,stage:{x:0,y:0},vol:80,scId:'',scSecret:'',backupDir:'',convert:false,sortBy:'title',folderLists:{}};
 let folderCache={};
 let lib=[],queue=[],qi=-1,stack=[{p:'home'}],shuffle=false,repeat=0,importList=[],sel=null,startT=0;
@@ -582,7 +586,7 @@ function scPage(c,page){
         const h=document.createElement('div');h.className='hrt'+(isFav(t)?' on':'');h.innerHTML=isFav(t)?I.heartF:I.heart;h.onclick=e=>{e.stopPropagation();toggleFav(t);h.className='hrt'+(isFav(t)?' on':'');h.innerHTML=isFav(t)?I.heartF:I.heart};r.appendChild(h);r.onclick=()=>playList(l,i);box.appendChild(r)})}catch(e){$('#msg').textContent=e.message}};
   $('#go').onclick=go;$('#sq').onkeydown=e=>{if(e.key=='Enter')go()};
 }
-function modal(html){$('#mc').innerHTML=html;$('#modal').classList.add('open')}
+function modal(html){$('#mc').innerHTML='<div class="mx"><button type="button" onclick="closeModal()">✕ Close</button></div>'+html;$('#mc').scrollTop=0;$('#modal').classList.add('open')}
 function closeModal(){$('#modal').classList.remove('open');if(refreshLater)setTimeout(()=>{if(refreshLater)refresh()},0)}
 $('#modal').onclick=e=>{if(e.target.id=='modal')closeModal()};
 function eqCurve(){
