@@ -88,6 +88,7 @@ h3{font-size:36px;margin:34px 0 14px;font-weight:700}
 .hint{color:var(--dim);font-size:16px;margin:10px 0 14px;line-height:1.5}
 
 #np{overflow:hidden!important}
+#neq.off{color:#77777c!important}#n3d.off{background:#4a4a4e!important;color:#b4b4b8!important;box-shadow:none!important}
 #np .col{height:100%;display:flex;flex-direction:column;padding-bottom:16px;max-width:680px}
 .ntop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:4px}
 .tb{width:44px;height:44px;border-radius:50%;background:rgba(60,60,64,.55);display:flex;align-items:center;justify-content:center;color:var(--ac);cursor:pointer;flex:none}
@@ -159,7 +160,7 @@ input{font-size:18px}
 #mc{max-height:82vh!important;overflow-y:auto}
 </style>
 </head><body>
-<div id="ver">Web 1.2</div>
+<div id="ver">Web 1.3</div>
 <div id="nav"></div>
 <div id="mini"><div id="mprog"></div><div class="art" id="mart"></div><div class="tx"><div class="t" id="mt">Not playing</div><div class="a" id="ma"></div></div>
  <div class="mb" id="mpv"></div><div class="mb" id="mpp"></div><div class="mb" id="mnx"></div></div>
@@ -223,7 +224,7 @@ const I={
  bars:sv(34,34,'0 0 24 24','<rect x="3" y="12" width="3.5" height="9" rx="1.5"/><rect x="8.5" y="5" width="3.5" height="16" rx="1.5"/><rect x="14" y="9" width="3.5" height="12" rx="1.5"/><rect x="19" y="3" width="3" height="18" rx="1.5"/>'),
  spk:sv(38,38,'0 0 24 24','<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')
 };
-const VER='Web 1.2';
+const VER='Web 1.3';
 let S={folders:[],favorites:[],playlists:{},eq:[0,0,0,0,0,0,0,0,0,0],crossfeed:false,stage:{x:0,y:0},vol:80,scId:'',scSecret:'',backupDir:'',convert:false,sortBy:'title',folderLists:{}};
 let folderCache={};
 let lib=[],queue=[],qi=-1,stack=[{p:'home'}],shuffle=false,repeat=0,importList=[],sel=null,startT=0;
@@ -232,7 +233,11 @@ let hls=null,ac,src,postNode=null,sceneLinked=false,fxTimer=0,eqNodes=[],pan,gai
 const FREQS=[31,62,125,250,500,1000,2000,4000,8000,16000];
 const EQP={'Flat':[0,0,0,0,0,0,0,0,0,0],'Rock':[5,4,3,1,-1,-1,1,3,4,5],'Pop':[-1,2,4,5,3,0,-1,-1,-1,-1],'Jazz':[4,3,1,2,-2,-2,0,1,3,4],'Classical':[5,4,3,2,-1,-1,0,2,3,4],'Dance':[6,5,2,0,0,-3,-4,-4,0,0],'Techno':[5,4,0,-3,-2,0,4,5,5,4],'Party':[5,4,0,0,0,0,0,0,4,5],'Live':[-3,0,2,3,3,3,2,1,1,1],'Soft':[3,2,1,0,-1,-1,0,2,3,4],'Vocal':[-3,-2,-1,2,4,4,3,1,0,-1],'Full bass':[8,7,5,3,1,0,0,0,0,0],'Full treble':[0,0,0,0,0,1,3,5,7,8],'Full bass & treble':[6,5,3,0,-2,-2,0,3,5,6],'Laptop speakers':[4,6,5,2,-1,0,2,4,5,4],'Headphones':[3,5,3,-1,-1,1,3,5,7,8]};
 const fmt=s=>!isFinite(s)||s<=0?'0:00':Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
-let saveTm=0;const save=()=>{clearTimeout(saveTm);saveTm=setTimeout(()=>{saveTm=0;nab.setState(S)},250)};
+// equalizer and 3D buttons: coloured while something in their panel is on, grey when all is off
+const fxOk=()=>!!S.webEq;
+function fxUI(){const f=getFx(),e=fxOk()&&(S.eqOn!==false||S.wow||S.tru),d=fxOk()&&(S.crossfeed||(f.pad&&(S.stage.x||S.stage.y))||['spatial','plus','bass','orbit','smart','head','scenes'].some(k=>f[k]));
+  $('#neq').classList.toggle('off',!e);$('#n3d').classList.toggle('off',!d)}
+let saveTm=0;const save=()=>{fxUI();clearTimeout(saveTm);saveTm=setTimeout(()=>{saveTm=0;nab.setState(S)},250)};
 window.addEventListener('blur',()=>{if(saveTm){clearTimeout(saveTm);saveTm=0;nab.setState(S)}});
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 if(navigator.platform.toLowerCase().includes('mac'))document.body.classList.add('mac');
@@ -717,6 +722,7 @@ function drawQ(){
   requestAnimationFrame(()=>centerQ(false));
 }
 function updateNP(){
+  fxUI();
   const t=curT();
   $('#mt').textContent=t?t.title:'Not playing';$('#ma').textContent=t?(t.artist||''):'';
   const ma=$('#mart');if(t&&(t.thumb||t.cover)){ma.style.background=`url("${t.thumb||t.cover}") center/cover`;ma.innerHTML=''}else{ma.style.background='#1e1a14';ma.innerHTML=`<span style="color:#c9922f">${I.note}</span>`}
@@ -737,7 +743,7 @@ function closeNP(){closeQ();$('#np').classList.remove('open')}
 $('#mini').onclick=e=>{if(e.target.closest('.mb'))return;openNP()};$('#mpp').onclick=toggle;$('#mnx').onclick=()=>next(false);
 $('#hd').onclick=closeNP;$('#nlib').onclick=closeNP;$('#nq').onclick=openQ;$('#qx').onclick=closeQ;$('#qs').onclick=closeQ;$('#nlib').innerHTML=I.lib;$('#nq').innerHTML=I.queue;$('#qx').innerHTML=I.xx;$('#pp').onclick=toggle;$('#next').onclick=()=>next(false);$('#prev').onclick=prev;
 $('#nfav').onclick=()=>{const t=curT();if(t){toggleFav(t);updateNP()}};$('#neq').onclick=()=>needEq(eqPanel)();$('#n3d').onclick=()=>needEq(stagePanel)();
-$('#cvt').onclick=async()=>{S.webEq=!S.webEq;$('#cvt').classList.toggle('on',S.webEq);saveSess();await nab.setState(S);if(S.webEq&&!ac)initAudio();else if(!S.webEq&&ac)location.reload()};
+$('#cvt').onclick=async()=>{S.webEq=!S.webEq;$('#cvt').classList.toggle('on',S.webEq);fxUI();saveSess();await nab.setState(S);if(S.webEq&&!ac)initAudio();else if(!S.webEq&&ac)location.reload()};
 const needEq=f=>()=>{if(!S.webEq){alert('First switch on “Equalizer and 3D” in the queue panel. It only works while the screen is on.');return}initAudio();if(ac.state=='suspended')ac.resume();f()};
 const shufUI=()=>{$('#shuf').style.opacity=shuffle?1:.45};$('#shuf').onclick=()=>{shuffle=!shuffle;shufUI();saveSess()};function repUI(){const r=$('#rep');r.style.opacity=repeat?1:.45;r.style.position='relative';let b=r.querySelector('.r1');if(repeat==2){if(!b){b=document.createElement('span');b.className='r1';b.textContent='1';b.style.cssText='position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:15px;font-weight:800;color:var(--ac);line-height:1;pointer-events:none';r.appendChild(b)}}else if(b)b.remove()}
 $('#rep').onclick=()=>{repeat=(repeat+1)%3;repUI();saveSess()};
