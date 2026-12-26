@@ -87,7 +87,7 @@ h3{font-size:36px;margin:34px 0 14px;font-weight:700}
 .btn{background:var(--ac);color:#1a1205;border:none;border-radius:14px;padding:13px 20px;font-size:18px;font-weight:700;cursor:pointer;margin:6px 6px 6px 0}.btn.g{background:#2c2c2e;color:var(--ac)}
 .hint{color:var(--dim);font-size:16px;margin:10px 0 14px;line-height:1.5}
 
-#np{overflow:hidden!important}
+#np{overflow:clip!important}
 #neq.off{color:#77777c!important}#n3d.off{background:#4a4a4e!important;color:#b4b4b8!important;box-shadow:none!important}
 #np .col{height:100%;display:flex;flex-direction:column;padding-bottom:16px;max-width:680px}
 .ntop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;margin-bottom:4px}
@@ -142,6 +142,17 @@ h3{font-size:36px;margin:34px 0 14px;font-weight:700}
 }
 @media (max-height:400px){#na,#ns,.acts{display:none!important}}
 @media (max-width:330px){#mini .art{display:none}.mb{width:32px}}
+/* mini mode: a strip in the screen corner, the page above (or below) it is revealed by the window itself */
+#ndock.off{color:#77777c!important}
+#dock{display:none;position:fixed;left:0;right:0;bottom:0;height:96px;z-index:60;background:#161618;align-items:center;gap:6px;padding-right:10px}
+#dock .da{width:96px;height:96px;flex:none;background:#1e1a14 center/cover;display:flex;align-items:center;justify-content:center;color:#c9922f;margin-right:8px}
+#dock .tx{flex:1;min-width:0}#dock .t{font-size:19px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#dock .a{font-size:15px;color:#a1a1a6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+#dock .mb{width:42px}#dmax{color:var(--ac)!important}
+#dprog{position:absolute;left:96px;bottom:0;height:3px;background:var(--ac);width:0}
+body.dock #dock{display:flex}body.dock #mini{display:none}
+body.dock #nav,body.dock #np,body.dock #modal{bottom:96px}body.dock #np{border-radius:0}
+body.dock.dtop #dock{bottom:auto;top:0}body.dock.dtop #nav,body.dock.dtop #np,body.dock.dtop #modal{top:96px;bottom:0}
+body.dock #ver{display:none}body.dock #mc{max-height:600px}
 #ver{position:fixed;top:5px;left:9px;z-index:99999;font:600 10px -apple-system,Segoe UI,sans-serif;color:rgba(255,255,255,.45);pointer-events:none;letter-spacing:.3px}
 </style><style>
 #pst{display:none!important}
@@ -160,7 +171,7 @@ input{font-size:18px}
 #mc{max-height:82vh!important;overflow-y:auto}
 </style>
 </head><body>
-<div id="ver">Web 1.3</div>
+<div id="ver">Web 1.4</div>
 <div id="nav"></div>
 <div id="mini"><div id="mprog"></div><div class="art" id="mart"></div><div class="tx"><div class="t" id="mt">Not playing</div><div class="a" id="ma"></div></div>
  <div class="mb" id="mpv"></div><div class="mb" id="mpp"></div><div class="mb" id="mnx"></div></div>
@@ -168,7 +179,7 @@ input{font-size:18px}
  <div class="ntop"><div class="tb" id="nlib" title="Library"></div><div class="handle" id="hd"></div><div class="tb" id="nq" title="Continue Playing"></div></div>
  <div id="stage"><canvas id="bub"></canvas><div id="cv"></div><div id="wv"></div></div>
  <div id="nt">Nothing playing</div><div id="na"></div><div id="ns"></div>
- <div class="acts"><div id="nfav"></div><div id="neq" style="color:var(--blue)"></div><div class="orb" id="n3d"></div></div>
+ <div class="acts"><div id="nfav"></div><div id="neq" style="color:var(--blue)"></div><div class="orb" id="n3d"></div><div id="ndock" title="Mini mode after 10 seconds: on / off"></div></div>
  <div class="sk"><div class="tr"></div><div class="fl" id="fl"></div><div class="th" id="th"></div><input type="range" id="seek" min="0" max="1000" value="0"></div>
  <div class="tm"><span id="cur">0:00</span><span id="dur">0:00</span></div>
  <div class="ctl"><div class="g" id="shuf"></div><div id="prev"></div><div class="big" id="pp"></div><div id="next"></div><div class="g" id="rep"></div></div>
@@ -177,8 +188,10 @@ input{font-size:18px}
  <div id="qd"><div class="qh"><h3>Continue Playing</h3><div class="tb" id="qx"></div></div>
   <div id="qbody"><div id="queue"></div>
    <div class="tg"><span>Equalizer and 3D (stops when the screen locks)</span><div class="sw" id="cvt"></div></div>
+   <div class="tg" id="dcr"><span>Mini mode corner</span><button class="btn g" id="dcorner" style="margin:0"></button></div>
    <div class="info" id="info"></div></div></div>
 </div>
+<div id="dock"><div class="da" id="dart"></div><div class="tx"><div class="t" id="dt"></div><div class="a" id="dn"></div></div><div class="mb" id="dpv"></div><div class="mb" id="dpp"></div><div class="mb" id="dnx"></div><div class="mb" id="dmax" title="Back to the normal window"></div><div id="dprog"></div></div>
 <div id="modal"><div id="mc"></div></div>
 <script src="shim.js"></script>
 <script src="jsmediatags.min.js"></script>
@@ -190,6 +203,8 @@ const HP='M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.
 const I={
  queue:sv(26,26,'0 0 24 24','<path d="M3 6h12M3 11h12M3 16h7M17 13v7l5-3.500z"/>',ST),
  lib:sv(26,26,'0 0 24 24','<path d="M10 3v11.1A3.5 3.5 0 1 0 12 17V8h5V3z"/>'),
+ dock:sv(32,32,'0 0 24 24','<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><rect x="12" y="13" width="7" height="4.5" rx="1" fill="currentColor"/>',ST),
+ full:sv(22,22,'0 0 24 24','<path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/>',ST),
  xx:sv(22,22,'0 0 24 24','<path d="M5 5l14 14M19 5L5 19"/>',ST),
  note:sv(30,30,'0 0 24 24','<path d="M10 3v11.1A3.5 3.5 0 1 0 12 17V8h5V3z"/>'),
  heart:sv(30,30,'0 0 24 24',`<path d="${HP}"/>`,'fill="none" stroke="currentColor" stroke-width="1.8"'),
@@ -224,7 +239,7 @@ const I={
  bars:sv(34,34,'0 0 24 24','<rect x="3" y="12" width="3.5" height="9" rx="1.5"/><rect x="8.5" y="5" width="3.5" height="16" rx="1.5"/><rect x="14" y="9" width="3.5" height="12" rx="1.5"/><rect x="19" y="3" width="3" height="18" rx="1.5"/>'),
  spk:sv(38,38,'0 0 24 24','<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')
 };
-const VER='Web 1.3';
+const VER='Web 1.4';
 let S={folders:[],favorites:[],playlists:{},eq:[0,0,0,0,0,0,0,0,0,0],crossfeed:false,stage:{x:0,y:0},vol:80,scId:'',scSecret:'',backupDir:'',convert:false,sortBy:'title',folderLists:{}};
 let folderCache={};
 let lib=[],queue=[],qi=-1,stack=[{p:'home'}],shuffle=false,repeat=0,importList=[],sel=null,startT=0;
@@ -696,10 +711,10 @@ function next(auto){if(!queue.length)return;if(repeat==2&&auto){audio.currentTim
 function prev(){if(audio.currentTime>3){audio.currentTime=0;return}if(shuffle&&shHist.length)qi=shHist.pop();else qi=Math.max(0,qi-1);load(true)}
 function toggle(){if(!queue.length){if(lib.length)playList(lib,0);return}initAudio();if(audio.paused){userPaused=false;if(ac&&ac.state=='suspended')ac.resume();startT=performance.now();audio.play()}else{userPaused=true;audio.pause()}}
 audio.onended=()=>next(true);
-function setIcons(){const p=audio.paused;$('#pp').innerHTML=p?I.playB:I.pause;$('#mpp').innerHTML=p?I.playS:I.pauseS}
+function setIcons(){const p=audio.paused;$('#pp').innerHTML=p?I.playB:I.pause;$('#mpp').innerHTML=$('#dpp').innerHTML=p?I.playS:I.pauseS}
 audio.onplay=audio.onpause=()=>{setIcons();nab.playing(!audio.paused);if('mediaSession' in navigator)navigator.mediaSession.playbackState=audio.paused?'paused':'playing'};
 let seeking=false;
-audio.ontimeupdate=()=>{const d=audio.duration,c=audio.currentTime;$('#cur').textContent=fmt(c);$('#dur').textContent=fmt(d);const f=d?c/d:0;$('#mprog').style.width=f*100+'%';
+audio.ontimeupdate=()=>{const d=audio.duration,c=audio.currentTime;$('#cur').textContent=fmt(c);$('#dur').textContent=fmt(d);const f=d?c/d:0;$('#mprog').style.width=f*100+'%';$('#dprog').style.width=f*79+'%';
   if(!seeking){$('#seek').value=f*1000;thumb(f)}
   if('mediaSession' in navigator&&isFinite(d)&&d>0)try{navigator.mediaSession.setPositionState({duration:d,position:c,playbackRate:1})}catch(e){}};
 function thumb(f){const w=Math.max(0,$('.sk').clientWidth-62);$('#th').style.transform=`translateX(${f*w}px)`;$('#fl').style.width=(f*w+31)+'px'}
@@ -736,8 +751,26 @@ function updateNP(){
   const inf=$('#info');
   if(t){const kh=t.bitrate?Math.round(t.bitrate/1000)+' kbps':'';const sr=t.sampleRate?(t.sampleRate/1000).toFixed(1)+' kHz':'';
     inf.innerHTML=`<div class="h">${I.spk}<span>iPhone output</span></div><div class="r"><span>File</span><b>${[t.sc?'SoundCloud':(t.codec||extOf(t)),sr,kh].filter(Boolean).join(' · ')}</b></div><div class="r"><span>Type</span><b>${t.lossless?'Lossless':'Lossy'}</b></div><div class="hint" style="margin:10px 0 0">${!isClean()?'Equalizer or sound effects are on, so the signal is changed on purpose. Turn them off for the pure, unprocessed path.':(t.lossless?'Lossless file. No EQ or processing is applied.':'The output path is clean, but the file itself is compressed (MP3 or AAC). Use FLAC, ALAC or WAV for full quality.')}</div>`}else inf.innerHTML='';
-  setIcons();
+  drawDock();setIcons();
 }
+// ---- mini mode: 10 s without the mouse while a song plays -> strip in the corner (window part: dock.rs)
+let docked=false,awayN=0;
+const dockOn=()=>S.autoDock!==false;
+function dockUI(){$('#ndock').classList.toggle('off',!dockOn());$('#dcorner').textContent=S.dockTop?'Top right':'Bottom right'}
+function drawDock(){const t=curT();$('#dt').textContent=t?t.title:'Not playing';$('#dn').textContent=t?(t.artist||''):'';
+  const a=$('#dart'),u=t&&(t.cover||t.thumb);a.style.backgroundImage=u?`url("${u}")`:'none';a.innerHTML=u?'':I.note}
+if(nab.dock){
+  $('#ndock').innerHTML=I.dock;$('#dpv').innerHTML=I.prevS;$('#dnx').innerHTML=I.nextS;$('#dmax').innerHTML=I.full;
+  $('#dpv').onclick=()=>prev();$('#dnx').onclick=()=>next(false);$('#dpp').onclick=()=>toggle();
+  $('#dmax').onclick=()=>nab.dock(false,!!S.dockTop);
+  $('#ndock').onclick=()=>{S.autoDock=!dockOn();awayN=0;save();dockUI();if(!dockOn()&&docked)nab.dock(false,!!S.dockTop)};
+  $('#dcorner').onclick=()=>{S.dockTop=!S.dockTop;save();dockUI()};
+  nab.onDock(on=>{docked=!!on;awayN=0;document.body.classList.toggle('dtop',docked&&!!S.dockTop);document.body.classList.toggle('dock',docked);drawDock();setTimeout(()=>thumb(audio.duration?audio.currentTime/audio.duration:0),60)});
+  setInterval(async()=>{const el=document.activeElement;
+    if(docked||!dockOn()||audio.paused||$('#modal').classList.contains('open')||(el&&el.tagName=='INPUT'&&el.type!='range'&&document.hasFocus())){awayN=0;return}
+    let a=false;try{a=await nab.away()}catch(e){}awayN=a?awayN+1:0;
+    if(awayN>=10){awayN=0;nab.dock(true,!!S.dockTop)}},1000);
+}else{$('#ndock').remove();$('#dcr').remove()}
 function openNP(){$('#np').classList.add('open');updateNP();setTimeout(()=>thumb(audio.duration?audio.currentTime/audio.duration:0),50)}
 function closeNP(){closeQ();$('#np').classList.remove('open')}
 $('#mini').onclick=e=>{if(e.target.closest('.mb'))return;openNP()};$('#mpp').onclick=toggle;$('#mnx').onclick=()=>next(false);
@@ -820,5 +853,5 @@ window.addEventListener('resize',()=>thumb(audio.duration?audio.currentTime/audi
       const r=b.r*(1+sm*.7);x.drawImage(spr[Math.round((b.a-.25)/.55*11)],b.x-r,b.y-r,r*2,r*2)}
   }loop();
 })();
-(async()=>{const s=await nab.getState();S=Object.assign(S,s);if(S.convV!==6){S.convert=false;S.convV=6;save()}audio.volume=S.vol/100;setIcons();await loadCache();await restoreSess();render();openNP();loadLib()})();
+(async()=>{const s=await nab.getState();S=Object.assign(S,s);if(S.convV!==6){S.convert=false;S.convV=6;save()}audio.volume=S.vol/100;setIcons();if(nab.dock)dockUI();await loadCache();await restoreSess();render();openNP();loadLib()})();
 </script><script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js")</script></body></html>
