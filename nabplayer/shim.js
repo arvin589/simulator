@@ -57,6 +57,8 @@ window.nabWeb={
     if(/\.json$/i.test(f.name)){const d=JSON.parse(text);applySnapshot(state,d);return Object.keys(d.playlists||{}).length+' playlist(s) imported'}
     const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith('#'));
     const byName=new Map();for(const p of files.keys()){const b=base(p).toLowerCase();byName.set(b,p);byName.set(b.replace(/\.[^.]+$/,''),p)}
+    // song lists from the Shortcuts app hold titles, not file names: also match the title in each file's tags
+    if(lines.some(x=>!byName.has(nfc(x.split(/[\\/]/).pop()).toLowerCase())))for(const p of files.keys()){const m=await window.nab.meta(p);if(m&&m.title){const k=nfc(m.title).toLowerCase();if(!byName.has(k))byName.set(k,p)}}
     const out=lines.map(x=>{const b=nfc(x.split(/[\\/]/).pop());return byName.get(b.toLowerCase())||IMPD+b});
     if(!out.length)throw new Error('No songs found in this file');
     const n=f.name.replace(/\.[^.]+$/,'');state.playlists=Object.assign({},state.playlists,{[n]:out});return'Playlist "'+n+'": '+out.length+' songs'}
