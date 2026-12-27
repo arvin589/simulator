@@ -70,7 +70,7 @@ h3{font-size:36px;margin:34px 0 14px;font-weight:700}
 .qrow.cur{background:rgba(120,90,50,.28);padding-left:8px}.qrow.cur .t{color:var(--ac)}
 .qrow.cur .art{background:linear-gradient(90deg,#16808f 50%,#a8854f 50%);color:var(--ac)}
 .qrow .tx{flex:1;min-width:0}.qrow .t{font-size:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qrow .a{font-size:17px;color:var(--dim);margin-top:2px}
-.dots{color:#7a6a4a;display:flex;gap:5px;padding:0 10px}.dots i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.dots{color:#7a6a4a;display:flex;gap:5px;padding:0 12px;align-items:center;justify-content:center;align-self:stretch;min-height:48px;flex:none}.dots:hover{color:var(--ac)}.dots i{width:7px;height:7px;border-radius:50%;background:currentColor}
 .tg{display:flex;justify-content:space-between;align-items:center;font-size:22px;margin:30px 0 20px;gap:12px}
 .sw{width:80px;height:46px;border-radius:23px;background:#3a3a3c;position:relative;cursor:pointer;flex:none}.sw::after{content:"";position:absolute;top:3px;left:4px;width:40px;height:40px;border-radius:50%;background:#fff;transition:.2s}
 .sw.on{background:var(--ac2)}.sw.on::after{left:36px;width:42px}
@@ -173,7 +173,7 @@ input{font-size:18px}
 #mc{max-height:82vh!important;overflow-y:auto}
 </style>
 </head><body>
-<div id="ver">Web 1.5</div>
+<div id="ver">Web 1.6</div>
 <div id="nav"></div>
 <div id="mini"><div id="mprog"></div><div class="art" id="mart"></div><div class="tx"><div class="t" id="mt">Not playing</div><div class="a" id="ma"></div></div>
  <div class="mb" id="mpv"></div><div class="mb" id="mpp"></div><div class="mb" id="mnx"></div></div>
@@ -241,7 +241,7 @@ const I={
  bars:sv(34,34,'0 0 24 24','<rect x="3" y="12" width="3.5" height="9" rx="1.5"/><rect x="8.5" y="5" width="3.5" height="16" rx="1.5"/><rect x="14" y="9" width="3.5" height="12" rx="1.5"/><rect x="19" y="3" width="3" height="18" rx="1.5"/>'),
  spk:sv(38,38,'0 0 24 24','<path d="M4 9h3l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>','fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"')
 };
-const VER='Web 1.5';
+const VER='Web 1.6';
 let S={folders:[],favorites:[],playlists:{},eq:[0,0,0,0,0,0,0,0,0,0],crossfeed:false,stage:{x:0,y:0},vol:80,scId:'',scSecret:'',backupDir:'',convert:false,sortBy:'title',folderLists:{}};
 let folderCache={};
 let lib=[],queue=[],qi=-1,stack=[{p:'home'}],shuffle=false,repeat=0,importList=[],sel=null,startT=0;
